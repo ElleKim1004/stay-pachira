@@ -46,6 +46,10 @@ header { position: sticky; top: 0; z-index: 100; background: var(--bg); border-b
 .tabs { display: flex; gap: 6px; margin-top: 12px; }
 .tab { flex: 1; padding: 10px 8px; text-align: center; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 14px; font-weight: 500; color: var(--ink-soft); cursor: pointer; }
 .tab.active { background: var(--ink); color: white; border-color: var(--ink); }
+.tabs-wrap { display: flex; gap: 8px; margin-top: 12px; align-items: stretch; }
+.tabs-wrap .tabs { flex: 1; margin-top: 0; }
+.past-months { padding: 10px 28px 10px 12px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--card); color: var(--ink-soft); font-size: 13px; font-weight: 500; cursor: pointer; appearance: none; -webkit-appearance: none; font-family: inherit; background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; max-width: 110px; white-space: nowrap; }
+.past-months:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
 .filter-bar { display: flex; gap: 6px; padding: 10px 16px 8px; overflow-x: auto; scrollbar-width: none; }
 .filter-bar::-webkit-scrollbar { display: none; }
 .chip { padding: 6px 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); font-size: 12px; white-space: nowrap; cursor: pointer; color: var(--ink-soft); }
@@ -171,13 +175,9 @@ header { position: sticky; top: 0; z-index: 100; background: var(--bg); border-b
 <header>
   <div class="title">🧹 파키라 청소 캘린더</div>
   <div class="subtitle">Pachira House · Stay Pachira · 하우스오렌지 · 2026</div>
-  <div class="tabs">
-    <div class="tab" data-month="8">8월</div>
-    <div class="tab active" data-month="9">9월</div>
-    <div class="tab" data-month="10">10월</div>
-    <div class="tab" data-month="11">11월</div>
-    <div class="tab" data-month="12">12월</div>
-    <div class="tab" data-month="1">1월</div>
+  <div class="tabs-wrap">
+    <select id="pastMonths" class="past-months" aria-label="지난 달 선택"></select>
+    <div class="tabs" id="monthTabs"></div>
   </div>
 </header>
 <div class="filter-bar">
@@ -459,7 +459,6 @@ const BOOKINGS = [
 ["2026-12-01","2026-12-04","5F","Lisbeth Macario + 8","M","Airbnb","3박 · 성인 9 · Moono 담당 · ₩658,488 결제완료 · 수수료 ₩123,046 · 예약번호 HM8C4C2KZB"],
 ["2026-12-08","2026-12-14","5F","Aida Jailani + 4","M","Airbnb","6박 · 성인 5 · Moono 담당 · ₩1,394,340 결제완료 · 수수료 ₩260,545 · 예약번호 HMSJNEFNQ9"],
 ["2026-12-25","2026-12-26","5F","효진 조","H","Airbnb","1박 · 성인 4 · 엄마 담당 (1박 룰) · ₩362,254 결제완료 · 수수료 ₩67,691 · 예약번호 HM4D8FHTSW"],
-["2026-12-26","2026-12-31","5F","Kwong Ting Ma + 5","M","Airbnb","5박 · 성인 5+아동 1 · Moono 담당 · ₩1,722,928 결제완료 · 수수료 ₩321,945 · 예약번호 HMYJRNZRW2"],
 ["2026-12-31","2027-01-05","5F","Dexter Lim","M","Airbnb","5박 · 성인 3 · Moono 담당 · ₩1,409,320 결제완료 · 수수료 ₩263,345 · 예약번호 HM3T83QH2D · 2027년 체크아웃"],
 ["2027-01-09","2027-01-18","5F","Farah Nurhidayah","M","Airbnb","9박 · 성인 1 · Moono 담당 · ₩1,921,144 결제완료 · 수수료 ₩358,983 · 예약번호 HMCPDPNSP5"],
 ["2027-01-22","2027-01-24","5F","偉誠 蘇 (5F+6F)","M","Airbnb","2박 · 독채 (5F+6F) · 성인 10 · Moono 담당 · ₩1,213,061 결제완료 · 수수료 ₩226,672 · 예약번호 HMY2PJSR8W · ⚠️ 2개층 청소 + 세탁물 2층분"],
@@ -467,6 +466,8 @@ const BOOKINGS = [
 ["2026-12-17","2026-12-21","4F","하우스오렌지 (New guest)","O","Airbnb","4박 · 성인 4 · 최주희 담당 · 체크아웃 월요일"],
 ["2026-12-11","2026-12-12","3F","3F 1박 예약","M","Airbnb","1박 · Moono 담당 (1박룰 예외 재배정) · ⚠️ 12/12 같은날 턴오버 (Rasidah Rosdi 체크인) — 오전 청소 완료 후 오후 입실"],
 ["2026-11-29","2026-12-02","3F","Béla + 4","M","Airbnb","3박 · 성인 5 · Moono 담당 · 수요일 체크아웃 · 11/29 체크인 당일 턴오버 완료 (엄마+Elle)"],
+["2026-12-26","2026-12-27","5F","5F 신규 예약 (6명 · 1박)","H","Airbnb","1박 · 성인 6 · 엄마 담당 (1박 룰) · ⚠️ 12/27 같은날 턴오버 (5F 다음 게스트 체크인)"],
+["2026-12-27","2026-12-31","5F","5F 신규 예약 (6명 · 4박)","M","Airbnb","4박 · 성인 6 · Moono 담당 · 목요일 체크아웃 · ⚠️ 12/27 같은날 체크인 (이전 게스트 체크아웃)"],
 ];
 const RATES = {"1F":40000,"2F":40000,"3F":50000,"4F":45000,"5F":55000,"6F":50000};
 const SAMIA_PAGADA_RATES = {"1F":45000,"2F":45000,"3F":45000,"5F":50000,"6F":45000};
@@ -958,18 +959,84 @@ modal.addEventListener("touchend", e => {
   if(dy > 80) closeModal();
 });
 
-document.querySelectorAll(".tab").forEach(tab => {
-  tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
-    currentMonth = parseInt(tab.dataset.month);
-    renderCalendar();
-    renderSummary();
-    renderKakaoMessage();
-    renderTaxReport();
-    renderSettlementStatement();
+// === 동적 월 탭 세팅 — 현재 월 앞에, 과거 월은 드롭다운 ===
+const MONTHS = [
+  {num: 8,  year: 2026, label: '8월'},
+  {num: 9,  year: 2026, label: '9월'},
+  {num: 10, year: 2026, label: '10월'},
+  {num: 11, year: 2026, label: '11월'},
+  {num: 12, year: 2026, label: '12월'},
+  {num: 1,  year: 2027, label: "'27.1월"},
+  {num: 2,  year: 2027, label: "'27.2월"},
+];
+function switchMonth(m){
+  currentMonth = m;
+  renderCalendar();
+  renderSummary();
+  renderKakaoMessage();
+  renderTaxReport();
+  renderSettlementStatement();
+}
+function setupMonthTabs(){
+  const now = new Date();
+  const ty = now.getFullYear();
+  const tm = now.getMonth()+1;
+  let currentIdx = MONTHS.findIndex(x => x.year===ty && x.num===tm);
+  if(currentIdx === -1){
+    // 데이터 범위 밖 → 오늘 날짜가 데이터 이후면 맨 끝, 이전이면 맨 앞
+    const first = MONTHS[0], last = MONTHS[MONTHS.length-1];
+    const todayKey = ty*100+tm;
+    if(todayKey > last.year*100+last.num) currentIdx = MONTHS.length-1;
+    else currentIdx = 0;
+  }
+  const past = MONTHS.slice(0, currentIdx);
+  const fromNow = MONTHS.slice(currentIdx);
+
+  // 과거 월 셀렉트
+  const sel = document.getElementById('pastMonths');
+  sel.innerHTML = '';
+  const placeholder = document.createElement('option');
+  placeholder.value = ''; placeholder.textContent = '📅 지난 달'; placeholder.disabled = true; placeholder.selected = true;
+  sel.appendChild(placeholder);
+  past.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.num;
+    opt.textContent = m.label;
+    sel.appendChild(opt);
   });
-});
+  if(past.length === 0){ sel.style.display = 'none'; }
+  sel.onchange = function(){
+    const m = parseInt(this.value);
+    if(!isNaN(m)){
+      // 셀렉트에서 선택한 월이 활성화된 상태를 표시하기 위해 탭도 그 월로 이동시키지 않고,
+      // 그냥 뷰만 전환. 탭 active 상태는 해제.
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      switchMonth(m);
+    }
+    this.selectedIndex = 0;
+  };
+
+  // 현재 + 미래 탭
+  const wrap = document.getElementById('monthTabs');
+  wrap.innerHTML = '';
+  fromNow.forEach((m, i) => {
+    const t = document.createElement('div');
+    t.className = 'tab' + (i===0 ? ' active' : '');
+    t.dataset.month = m.num;
+    t.textContent = m.label;
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      switchMonth(m.num);
+    });
+    wrap.appendChild(t);
+  });
+
+  if(fromNow.length > 0){
+    currentMonth = fromNow[0].num;
+  }
+}
+setupMonthTabs();
 
 document.querySelectorAll(".chip").forEach(chip => {
   chip.addEventListener("click", () => {
@@ -1052,14 +1119,6 @@ document.querySelectorAll("[data-settle-lang]").forEach(tab => {
 document.getElementById("copySettleBtn").addEventListener("click", () => {
   copyToClipboard(document.getElementById("settleBox").textContent, document.getElementById("copySettleBtn"), "✅ 복사됐어요! 정산 명세서 붙여넣으세요");
 });
-
-const now = new Date();
-if(now.getFullYear() === 2026 && [8,9,10,11].includes(now.getMonth()+1)){
-  currentMonth = now.getMonth()+1;
-  document.querySelectorAll(".tab").forEach(t => {
-    t.classList.toggle("active", parseInt(t.dataset.month) === currentMonth);
-  });
-}
 
 renderCalendar();
 renderSummary();
