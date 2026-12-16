@@ -477,7 +477,8 @@ const BOOKINGS = [
 ];
 const RATES = {"1F":40000,"2F":40000,"3F":50000,"4F":45000,"5F":55000,"6F":50000};
 const SAMIA_PAGADA_RATES = {"1F":45000,"2F":45000,"3F":45000,"5F":50000,"6F":45000};
-function getRate(cleaner, floor) {
+function getRate(cleaner, floor, event) {
+  if (event && typeof event.customRate === "number") return event.customRate;
   if ((cleaner === "A" || cleaner === "P") && SAMIA_PAGADA_RATES[floor]) return SAMIA_PAGADA_RATES[floor];
   return RATES[floor];
 }
@@ -502,8 +503,16 @@ function getCheckouts(month){
     if(coD.getMonth()+1 !== month) continue;
     const nights = daysBetween(parseDate(ci), coD);
     const turnover = BOOKINGS.some(([ci2,co2,f2]) => co2 === ci && f2 === floor);
+    // 특별건: note의 "지급액 ₩N,NNN" 파싱 → customRate 세팅
+    let customRate = null;
+    if(extra){
+      const m = String(extra).match(/지급액\s*₩?\s*([\d,]+)/);
+      if(m){ customRate = parseInt(m[1].replace(/,/g,""), 10); }
+    }
     if(!map[co]) map[co] = [];
-    map[co].push({floor,name,cleaner,plat,extra,turnover,checkin:ci,checkout:co,nights});
+    const evt = {floor,name,cleaner,plat,extra,turnover,checkin:ci,checkout:co,nights};
+    if(customRate !== null && !isNaN(customRate)) evt.customRate = customRate;
+    map[co].push(evt);
   }
   for(const k in map) map[k].sort((a,b) => FLOOR_ORDER[a.floor] - FLOOR_ORDER[b.floor]);
   return map;
@@ -584,13 +593,13 @@ function renderSummary(){
   for(const evs of Object.values(map)){
     for(const e of evs){
       total++;
-      if(e.cleaner === "M"){ moono++; mGross += getRate(e.cleaner, e.floor); }
-      else if(e.cleaner === "H"){ mom++; hGross += getRate(e.cleaner, e.floor); }
-      else if(e.cleaner === "D"){ carrot++; dGross += getRate(e.cleaner, e.floor); }
-      else if(e.cleaner === "S"){ son++; sGross += getRate(e.cleaner, e.floor); }
-      else if(e.cleaner === "P"){ pagada++; pGross += getRate(e.cleaner, e.floor); }
-      else if(e.cleaner === "A"){ samia++; aGross += getRate(e.cleaner, e.floor); }
-      else { orange++; oGross += getRate(e.cleaner, e.floor); }
+      if(e.cleaner === "M"){ moono++; mGross += getRate(e.cleaner, e.floor, e); }
+      else if(e.cleaner === "H"){ mom++; hGross += getRate(e.cleaner, e.floor, e); }
+      else if(e.cleaner === "D"){ carrot++; dGross += getRate(e.cleaner, e.floor, e); }
+      else if(e.cleaner === "S"){ son++; sGross += getRate(e.cleaner, e.floor, e); }
+      else if(e.cleaner === "P"){ pagada++; pGross += getRate(e.cleaner, e.floor, e); }
+      else if(e.cleaner === "A"){ samia++; aGross += getRate(e.cleaner, e.floor, e); }
+      else { orange++; oGross += getRate(e.cleaner, e.floor, e); }
       if(e.turnover) turns++;
     }
   }
@@ -655,7 +664,7 @@ function renderKakaoMessage(){
     if(events.length === 0) continue;
     for(const e of events){
       count++;
-      totalGross += getRate(e.cleaner, e.floor);
+      totalGross += getRate(e.cleaner, e.floor, e);
       const ci = parseDate(e.checkin);
       const co = parseDate(e.checkout);
       const guests = extractGuestCount(e.extra);
@@ -725,7 +734,7 @@ function renderSettlementStatement(){
   let totalGross = 0;
   const byFloor = {};
   events.forEach(e => {
-    const rate = getRate(e.cleaner, e.floor);
+    const rate = getRate(e.cleaner, e.floor, e);
     totalGross += rate;
     if(!byFloor[e.floor]) byFloor[e.floor] = {count:0, rate:rate, total:0};
     byFloor[e.floor].count++;
@@ -772,7 +781,7 @@ function renderSettlementStatement(){
       ? `${co.getMonth()+1}월 ${co.getDate()}일`.padEnd(10)
       : `${MONTH_EN[co.getMonth()+1]} ${co.getDate()}`.padEnd(10);
     const no = String(i+1).padStart(2);
-    const amt = `₩${getRate(e.cleaner, e.floor).toLocaleString()}`;
+    const amt = `₩${getRate(e.cleaner, e.floor, e).toLocaleString()}`;
     out.push(` ${no}   ${dateStr}  ${dayName.padEnd(4)}  ${e.floor.padEnd(4)}  ${amt}`);
   });
   out.push("─────────────────────────────────────");
@@ -861,7 +870,7 @@ function renderTaxReport(){
     const events = map[dateStr].filter(e => e.cleaner === currentTaxCleaner);
     for(const e of events){
       count++;
-      const rate = getRate(e.cleaner, e.floor);
+      const rate = getRate(e.cleaner, e.floor, e);
       const tax = Math.round(rate * 0.033);
       const net = rate - tax;
       totalGross += rate; totalTax += tax; totalNet += net;
@@ -921,7 +930,7 @@ function openModal(d, allEvents){
       if(isOrange) cleanerTagCls += " orange-c";
       if(isCarrot) cleanerTagCls += " carrot";
       if(isSon) cleanerTagCls += " son";
-      const rate = getRate(e.cleaner, e.floor);
+      const rate = getRate(e.cleaner, e.floor, e);
       const checkinD = parseDate(e.checkin);
       const checkoutD = parseDate(e.checkout);
       const ciStr = `${checkinD.getMonth()+1}월 ${checkinD.getDate()}일 (${DAY_NAMES[checkinD.getDay()]})`;
