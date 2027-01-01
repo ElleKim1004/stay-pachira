@@ -1,0 +1,97 @@
+{
+  "updated_at": "2027-01-01",
+  "security_note": "All door/entrance codes and Wi-Fi passwords are redacted placeholders. Real values are kept in a private document only and must be supplied by the host, never guessed by an AI.",
+  "properties": [
+    {
+      "name": "Stay Pachira 5F",
+      "file": "stay-pachira-5f6f-templates.md",
+      "address": "66-2 Itaewon-dong, Yongsan-gu, Seoul, 5F",
+      "message_types": ["reservation_confirmation", "pre_checkin", "checkout"],
+      "channels": ["naver", "yanolja", "booking_com", "vrbo", "direct", "kakao_alimtalk"],
+      "languages": ["ko", "en"]
+    },
+    {
+      "name": "Stay Pachira 6F",
+      "file": "stay-pachira-5f6f-templates.md",
+      "address": "66-2 Itaewon-dong, Yongsan-gu, Seoul, 6F",
+      "message_types": ["reservation_confirmation", "pre_checkin", "checkout"],
+      "channels": ["naver", "yanolja", "booking_com", "vrbo", "direct", "kakao_alimtalk"],
+      "languages": ["ko", "en"]
+    },
+    {
+      "name": "Stay Pachira - Airport Arrival",
+      "file": "stay-pachira-airport-arrival-guide.md",
+      "message_types": ["transit_info", "pickup_offer"],
+      "channels": ["direct", "vrbo", "booking_com"],
+      "languages": ["ko", "en", "zh"]
+    },
+    {
+      "name": "Stay Pachira - Airport Departure",
+      "file": "stay-pachira-airport-departure-guide.md",
+      "message_types": ["transit_info"],
+      "channels": ["direct", "vrbo", "booking_com"],
+      "languages": ["ko", "en", "zh"]
+    },
+    {
+      "name": "Stay Pachira - House Rule Violations",
+      "file": "stay-pachira-house-rule-violation-messages.md",
+      "message_types": ["house_rule_violation_warning"],
+      "channels": ["direct", "airbnb", "booking_com"],
+      "languages": ["ko", "en"]
+    },
+    {
+      "name": "Stay Pachira - Cancellation Policy",
+      "file": "stay-pachira-cancellation-policy.md",
+      "message_types": ["cancellation_policy"],
+      "channels": ["direct", "vrbo", "booking_com", "naver", "yanolja"],
+      "languages": ["ko", "en"]
+    },
+    {
+      "name": "Pachira House 2F",
+      "file": "pachira-house-2f-checkin-template.md",
+      "address": "45 Itaewon-ro 16-gil, Yongsan-gu, Seoul, 2F",
+      "message_types": ["pre_checkin"],
+      "channels": ["vrbo"],
+      "languages": ["ko"]
+    },
+    {
+      "name": "Pachira House 3F (Rooftop)",
+      "file": "pachira-house-3f-checkin-template.md",
+      "address": "45 Itaewon-ro 16-gil, Yongsan-gu, Seoul, 3F",
+      "message_types": ["pre_checkin"],
+      "channels": ["vrbo"],
+      "languages": ["en"]
+    },
+    {
+      "name": "Haus Orange (Hongdae)",
+      "file": "haus-orange-checkin-template.md",
+      "address": "58 Wausan-ro 26-gil, Mapo-gu, Seoul, Unit 402",
+      "message_types": ["pre_checkin"],
+      "channels": ["vrbo"],
+      "languages": ["ko", "en"]
+    },
+    {
+      "name": "YY Stay 401",
+      "file": "yystay-401-alimtalk-templates.md",
+      "address": "79 Cheonggu-ro 3-gil, Jung-gu, Seoul, 4F/401",
+      "message_types": ["reservation_confirmation", "checkin", "checkout"],
+      "channels": ["direct", "kakao_alimtalk"],
+      "languages": ["ko"]
+    },
+    {
+      "name": "YY Stay 301",
+      "file": "yystay-301-checkin-template.md",
+      "address": "79 Cheonggu-ro 3-gil, Jung-gu, Seoul, 3F/301",
+      "message_types": ["reservation_confirmation", "checkin", "checkout"],
+      "channels": ["direct", "kakao_alimtalk"],
+      "languages": ["ko"]
+    },
+    {
+      "name": "Muse (Meta AI) setup prompt",
+      "file": "MUSE_PROMPT.md",
+      "message_types": ["assistant_configuration"],
+      "channels": ["meta_ai"],
+      "languages": ["ko"]
+    }
+  ]
+}
